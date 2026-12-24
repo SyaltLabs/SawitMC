@@ -72,7 +72,7 @@ public final class TreeListener implements Listener {
             return;
         }
 
-        trees.plant(space);
+        trees.plant(space, player);
         if (player.getGameMode() != GameMode.CREATIVE) {
             item.setAmount(item.getAmount() - 1);
         }
@@ -91,6 +91,10 @@ public final class TreeListener implements Listener {
             if (!trees.isFruitReady(entity)) {
                 MessageUtil.send(event.getPlayer(), "messages.mature",
                         "%time%", String.valueOf(trees.fruitSecondsLeft(entity)));
+                return;
+            }
+            if (!trees.canUse(event.getPlayer(), entity)) {
+                deny(event.getPlayer(), entity);
                 return;
             }
             int amount = ThreadLocalRandom.current().nextInt(1, 4);
@@ -114,6 +118,10 @@ public final class TreeListener implements Listener {
         event.setCancelled(true);
 
         Player player = event.getPlayer();
+        if (!trees.canUse(player, entity)) {
+            deny(player, entity);
+            return;
+        }
         Block base = entity.getLocation().getBlock();
         if (player.getGameMode() == GameMode.ADVENTURE
                 || !new BlockBreakEvent(base, player).callEvent()) {
@@ -121,6 +129,15 @@ public final class TreeListener implements Listener {
         }
 
         fell((Interaction) entity, player.getGameMode() != GameMode.CREATIVE);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onProtectSoil(BlockBreakEvent event) {
+        Interaction tree = trees.treeAt(event.getBlock().getRelative(BlockFace.UP));
+        if (tree != null && !trees.canUse(event.getPlayer(), tree)) {
+            event.setCancelled(true);
+            deny(event.getPlayer(), tree);
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -145,6 +162,10 @@ public final class TreeListener implements Listener {
     @EventHandler
     public void onEntitiesLoad(EntitiesLoadEvent event) {
         event.getEntities().forEach(trees::track);
+    }
+
+    private void deny(Player player, Entity tree) {
+        MessageUtil.send(player, "messages.not-owner", "%owner%", trees.ownerName(tree));
     }
 
     private void fell(Interaction tree, boolean drop) {

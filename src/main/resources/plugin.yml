@@ -10,6 +10,9 @@ commands:
     usage: "/sawit <give|grow|reload|pack|jual|hutan>"
 
 permissions:
+  sawitmc.bypass.protect:
+    description: Panen dan tebang sawit milik orang lain.
+    default: op
   sawitmc.give:
     description: Allows /sawit give.
     default: op

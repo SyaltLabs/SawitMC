@@ -1,11 +1,6 @@
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/P5P1DB75T)
 # Description
-SawitMC - Sawit (Oil Palm Tree) Plugin For Minecraft Java Server. A satirical take on oil palm plantations: plant, harvest and sell. If you have a question, please open an [issue](https://github.com/Kylan1940/SawitMC/issues/new)
-
-# Changelogs [1.0.0]
->- First release
->- Sawit (Oil Palm) tree with 4 growth stages
->- Harvest and sell Fresh Fruit Bunches
+SawitMC - Sawit (Oil Palm Tree) Plugin For Minecraft Java Server. A satirical take on oil palm plantations: plant, harvest and sell. If you have a question, please open an [issue](https://github.com/SyaltLabs/SawitMC/issues/new)
 
 # Features
 >- Custom Sawit (Oil Palm) models through a resource pack
@@ -21,10 +16,10 @@ SawitMC - Sawit (Oil Palm Tree) Plugin For Minecraft Java Server. A satirical ta
 # Download
 | Version | JAR                                                                                       | Resource Pack                                                                                          | Minecraft Support | Software Support |
 |---------|-------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------|-------------------|------------------|
-| 1.0.0   | [DOWNLOAD](https://github.com/Kylan1940/SawitMC/releases/download/1.0.0/SawitMC-1.0.0.jar) | [DOWNLOAD](https://github.com/Kylan1940/SawitMC/releases/download/1.0.0/SawitMC-resourcepack.zip) | 1.21 - 26.x       | Paper            |
+| 1.0.0   | [DOWNLOAD](https://github.com/SyaltLabs/SawitMC/releases/download/1.0.0/SawitMC-1.0.0.jar) | [DOWNLOAD](https://github.com/SyaltLabs/SawitMC/releases/download/1.0.0/SawitMC-resourcepack.zip) | 1.21 - 26.x       | Paper            |
 
 # Installation
-1. Download the [plugin](https://github.com/Kylan1940/SawitMC/releases/download/1.0.0/SawitMC-1.0.0.jar)
+1. Download the [plugin](https://github.com/SyaltLabs/SawitMC/releases/download/1.0.0/SawitMC-1.0.0.jar)
 2. Put plugin to **plugins** file
 3. Restart the server
 4. Set up the resource pack (see below)
@@ -35,6 +30,7 @@ SawitMC - Sawit (Oil Palm Tree) Plugin For Minecraft Java Server. A satirical ta
 | /sawit give [player] [amount] | Give Sawit (Oil Palm) saplings       | sawitmc.give   | OP      | YES             | NONE    |
 | /sawit grow                  | Speed up nearby trees (testing)      | sawitmc.grow   | OP      | NO              | NONE    |
 | /sawit reload                | Reload config                        | sawitmc.reload | OP      | YES             | NONE    |
+| ---                          | Bypass owner protection              | sawitmc.bypass.protect | OP | ---      | ---     |
 | /sawit jual                  | Open the Sawit Collector (sell) GUI  | NONE           | YES     | NO              | NONE    |
 | /sawit pack                  | Open the resource pack GUI           | NONE           | YES     | NO              | NONE    |
 | /sawit hutan                 | Show forest statistics               | NONE           | YES     | YES             | NONE    |

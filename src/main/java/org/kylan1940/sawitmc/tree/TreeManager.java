@@ -6,6 +6,9 @@ import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
@@ -16,6 +19,7 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.kylan1940.sawitmc.SawitMC;
 import org.kylan1940.sawitmc.item.SawitItems;
+import org.kylan1940.sawitmc.message.MessageUtil;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -34,6 +38,9 @@ public final class TreeManager {
     private final NamespacedKey stageKey;
     private final NamespacedKey ageKey;
     private final NamespacedKey displayKey;
+    private final NamespacedKey ownerKey;
+    private final NamespacedKey ownerIdKey;
+    private final NamespacedKey labelKey;
     private final Set<UUID> loaded = new HashSet<>();
 
     public TreeManager(SawitMC plugin, SawitItems items) {
@@ -42,6 +49,9 @@ public final class TreeManager {
         this.stageKey = new NamespacedKey(plugin, "stage");
         this.ageKey = new NamespacedKey(plugin, "age");
         this.displayKey = new NamespacedKey(plugin, "display");
+        this.ownerKey = new NamespacedKey(plugin, "owner");
+        this.ownerIdKey = new NamespacedKey(plugin, "owner_id");
+        this.labelKey = new NamespacedKey(plugin, "label");
     }
 
     public void start() {
@@ -80,7 +90,7 @@ public final class TreeManager {
         return loaded.size();
     }
 
-    public void plant(Block space) {
+    public void plant(Block space, Player owner) {
         Location base = space.getLocation().add(0.5, 0, 0.5);
         World world = space.getWorld();
 
@@ -91,12 +101,28 @@ public final class TreeManager {
             PersistentDataContainer data = i.getPersistentDataContainer();
             data.set(stageKey, PersistentDataType.INTEGER, 0);
             data.set(ageKey, PersistentDataType.INTEGER, 0);
+            data.set(ownerKey, PersistentDataType.STRING, owner.getName());
+            data.set(ownerIdKey, PersistentDataType.STRING, owner.getUniqueId().toString());
             data.set(displayKey, PersistentDataType.STRING, display.getUniqueId().toString());
         });
 
         apply(hitbox, display, TreeStage.BIBIT);
         loaded.add(hitbox.getUniqueId());
+        updateLabel(hitbox);
         world.playSound(base, Sound.ITEM_CROP_PLANT, 1f, 1f);
+    }
+
+    /* false = pohon ini dikunci dan bukan punya player ini */
+    public boolean canUse(Player player, Entity tree) {
+        if (!plugin.getConfig().getBoolean("protect-owner") || player.hasPermission("sawitmc.bypass.protect")) {
+            return true;
+        }
+        String owner = tree.getPersistentDataContainer().get(ownerIdKey, PersistentDataType.STRING);
+        return owner == null || owner.equals(player.getUniqueId().toString());
+    }
+
+    public String ownerName(Entity tree) {
+        return tree.getPersistentDataContainer().getOrDefault(ownerKey, PersistentDataType.STRING, "?");
     }
 
     public TreeStage stageOf(Entity tree) {
@@ -128,6 +154,7 @@ public final class TreeManager {
         if (display != null) {
             apply(tree, display, next);
         }
+        updateLabel(tree);
         return true;
     }
 
@@ -156,12 +183,17 @@ public final class TreeManager {
         if (display != null) {
             apply((Interaction) tree, display, stageOf(tree));
         }
+        updateLabel((Interaction) tree);
     }
 
     public void remove(Interaction tree) {
         ItemDisplay display = displayOf(tree);
         if (display != null) {
             display.remove();
+        }
+        TextDisplay label = labelOf(tree);
+        if (label != null) {
+            label.remove();
         }
         loaded.remove(tree.getUniqueId());
         tree.remove();
@@ -187,32 +219,100 @@ public final class TreeManager {
             }
 
             Interaction tree = (Interaction) entity;
-            TreeStage stage = stageOf(tree);
-            if (stage.isLast()) {
-                if (!isFruitReady(tree)) {
-                    PersistentDataContainer fruit = tree.getPersistentDataContainer();
-                    fruit.set(ageKey, PersistentDataType.INTEGER,
-                            fruit.getOrDefault(ageKey, PersistentDataType.INTEGER, 0) + 1);
-                    if (isFruitReady(tree)) {
-                        refresh(tree);
-                    }
+            advance(tree);
+            updateLabel(tree);
+        }
+    }
+
+    private void advance(Interaction tree) {
+        TreeStage stage = stageOf(tree);
+        if (stage.isLast()) {
+            if (!isFruitReady(tree)) {
+                PersistentDataContainer fruit = tree.getPersistentDataContainer();
+                fruit.set(ageKey, PersistentDataType.INTEGER,
+                        fruit.getOrDefault(ageKey, PersistentDataType.INTEGER, 0) + 1);
+                if (isFruitReady(tree)) {
+                    refresh(tree);
                 }
-                continue;
             }
+            return;
+        }
 
-            PersistentDataContainer data = tree.getPersistentDataContainer();
-            int age = data.getOrDefault(ageKey, PersistentDataType.INTEGER, 0) + 1;
+        PersistentDataContainer data = tree.getPersistentDataContainer();
+        int age = data.getOrDefault(ageKey, PersistentDataType.INTEGER, 0) + 1;
 
-            if (age >= duration(stage)) {
-                grow(tree);
-            } else {
-                data.set(ageKey, PersistentDataType.INTEGER, age);
-            }
+        if (age >= duration(stage)) {
+            grow(tree);
+        } else {
+            data.set(ageKey, PersistentDataType.INTEGER, age);
         }
     }
 
     private int duration(TreeStage stage) {
         return Math.max(plugin.getConfig().getInt("growth." + stage.name().toLowerCase(java.util.Locale.ROOT), 60), 1);
+    }
+
+    private void updateLabel(Interaction tree) {
+        TextDisplay label = labelOf(tree);
+        if (!plugin.getConfig().getBoolean("hologram.enabled")) {
+            if (label != null) {
+                label.remove();
+            }
+            return;
+        }
+
+        TreeStage stage = stageOf(tree);
+        Location location = tree.getLocation().add(0, stage.labelHeight, 0);
+
+        if (label == null) {
+            label = tree.getWorld().spawn(location, TextDisplay.class, text -> {
+                text.setPersistent(true);
+                text.setBillboard(Display.Billboard.CENTER);
+            });
+            tree.getPersistentDataContainer().set(labelKey, PersistentDataType.STRING, label.getUniqueId().toString());
+        } else if (Math.abs(label.getLocation().getY() - location.getY()) > 0.01) {
+            label.teleport(location);
+        }
+
+        label.setTransformation(new Transformation(
+                new Vector3f(0f, 0f, stage.labelForward),
+                new Quaternionf(),
+                new Vector3f(1f, 1f, 1f),
+                new Quaternionf()));
+        label.setText(labelText(tree, stage));
+    }
+
+    private String labelText(Interaction tree, TreeStage stage) {
+        String path;
+        int seconds = 0;
+        if (!stage.isLast()) {
+            path = "hologram.growing";
+            seconds = secondsLeft(tree);
+        } else if (isFruitReady(tree)) {
+            path = "hologram.ready";
+        } else {
+            path = "hologram.fruiting";
+            seconds = fruitSecondsLeft(tree);
+        }
+
+        String owner = tree.getPersistentDataContainer().getOrDefault(ownerKey, PersistentDataType.STRING, "?");
+        String next = stage.isLast() ? "" : TreeStage.values()[stage.ordinal() + 1].label;
+        String time = seconds >= 60 ? (seconds / 60) + "m " + (seconds % 60) + "d" : seconds + "d";
+
+        return MessageUtil.format(String.join("\n", plugin.getConfig().getStringList(path))
+                .replace("%owner%", owner)
+                .replace("%stage%", stage.label)
+                .replace("%next%", next)
+                .replace("%time%", time));
+    }
+
+    private TextDisplay labelOf(Entity tree) {
+        String id = tree.getPersistentDataContainer().get(labelKey, PersistentDataType.STRING);
+        if (id == null) {
+            return null;
+        }
+        Entity entity = Bukkit.getEntity(UUID.fromString(id));
+        return entity instanceof TextDisplay ? (TextDisplay) entity : null;
     }
 
     private ItemDisplay displayOf(Entity tree) {

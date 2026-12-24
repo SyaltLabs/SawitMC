@@ -1,6 +1,6 @@
 # ===========================================================================
 # SawitMC - Oil Palm Tree
-# Report Plugin: https://github.com/Kylan1940/SawitMC/issues/new
+# Report Plugin: https://github.com/SyaltLabs/SawitMC/issues/new
 # ===========================================================================
 
 # Config Version
@@ -20,6 +20,9 @@ resource-pack:
   force: false
   prompt: "Pasang resource pack SawitMC biar sawitnya kelihatan!"
 
+# true = hanya pemilik yang bisa panen dan nebang pohonnya
+protect-owner: true
+
 # Lama tiap tahap (detik). Hanya berjalan saat chunk ter-load.
 growth:
   bibit: 60
@@ -27,6 +30,23 @@ growth:
   remaja: 180
   # jeda pohon dewasa berbuah lagi
   buah: 120
+
+# Tulisan di pohon
+# %owner% pemilik, %stage% fase sekarang, %next% fase berikutnya, %time% sisa waktu (m = menit, d = detik)
+hologram:
+  enabled: true
+  growing:
+    - "&2Sawit milik &e%owner%"
+    - "&7Fase: &f%stage%"
+    - "&7%next% dalam &e%time%"
+  fruiting:
+    - "&2Sawit milik &e%owner%"
+    - "&7Fase: &f%stage%"
+    - "&7Berbuah dalam &e%time%"
+  ready:
+    - "&2Sawit milik &e%owner%"
+    - "&7Fase: &f%stage%"
+    - "&6&lSiap dipanen!"
 
 # Harga TBS. Bayaran default emerald.
 # payout-command: isi kalau pakai plugin ekonomi, contoh "eco give %player% %amount%"
@@ -59,6 +79,8 @@ environment:
       - "%prefix%&eBanjir? Pasti gara-gara hujan."
 
 messages:
+  not-owner:
+    - "%prefix%&cIni sawit milik &e%owner%&c. Mau jadi oligarki juga?"
   forest:
     - "%prefix%&7Sawit di area aktif: &e%trees%&7. Hutan tersisa: &c%forest%%"
   give:
