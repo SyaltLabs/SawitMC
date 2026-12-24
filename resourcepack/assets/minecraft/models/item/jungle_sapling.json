@@ -1,0 +1,56 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "minecraft:block/jungle_sapling"
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 7001
+   },
+   "model": "sawit:item/bibit_item"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7002
+   },
+   "model": "sawit:item/tbs"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7101
+   },
+   "model": "sawit:item/bibit"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7102
+   },
+   "model": "sawit:item/bayi"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7103
+   },
+   "model": "sawit:item/remaja"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7104
+   },
+   "model": "sawit:item/dewasa"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7105
+   },
+   "model": "sawit:item/dewasa_kosong"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7200
+   },
+   "model": "minecraft:item/jungle_sapling"
+  }
+ ]
+}

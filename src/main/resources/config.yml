@@ -1,0 +1,72 @@
+# ===========================================================================
+# SawitMC - Oil Palm Tree
+# Report Plugin: https://github.com/Kylan1940/SawitMC/issues/new
+# ===========================================================================
+
+# Config Version
+# DON'T CHANGE THIS!!!
+config-version: 3
+
+prefix: "&7[&2SawitMC&7] "
+
+# Resource pack dikirim otomatis saat player join.
+# url  : link download LANGSUNG ke file zip (kosong = fitur mati)
+# sha1 : hash file zip, isi ulang setiap zip berubah
+# force: true = player yang menolak akan keluar dari server
+resource-pack:
+  enabled: true
+  url: ""
+  sha1: ""
+  force: false
+  prompt: "Pasang resource pack SawitMC biar sawitnya kelihatan!"
+
+# Lama tiap tahap (detik). Hanya berjalan saat chunk ter-load.
+growth:
+  bibit: 60
+  bayi: 120
+  remaja: 180
+  # jeda pohon dewasa berbuah lagi
+  buah: 120
+
+# Harga TBS. Bayaran default emerald.
+# payout-command: isi kalau pakai plugin ekonomi, contoh "eco give %player% %amount%"
+market:
+  base-price: 5
+  min-price: 1
+  drop-every: 16
+  recovery-per-minute: 8
+  payout-command: ""
+
+messages:
+  give:
+    - "%prefix%&aKamu memberi &e%amount%x &aBibit Sawit ke &e%player%&a."
+  planted:
+    - "%prefix%&aBibit ditanam. Tenang, sawit juga pohon kok."
+  bad-spot:
+    - "%prefix%&cSawit cuma bisa ditanam di rumput atau tanah yang lega."
+  status:
+    - "%prefix%&7Tahap &e%stage%&7, lanjut dalam &e%time%&7 detik."
+  mature:
+    - "%prefix%&6Sawit sudah dewasa, buah berikutnya &e%time%&6 detik lagi."
+  harvest:
+    - "%prefix%&aPanen &e%amount%x &aTBS. Devisa aman!"
+  no-tbs:
+    - "%prefix%&cKamu tidak punya TBS."
+  sold:
+    - "%prefix%&aTerjual &e%amount% TBS &aseharga &e%total%&a. Harga sekarang: &e%price%"
+  grown:
+    - "%prefix%&a%amount% sawit dipercepat."
+  reloaded:
+    - "%prefix%&aConfig dimuat ulang."
+  pack-link:
+    - "%prefix%&7Download resource pack: &b%url%"
+  pack-disabled:
+    - "%prefix%&cResource pack belum diatur di config."
+  usage:
+    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual"
+  player-only:
+    - "%prefix%&cCommand ini khusus player."
+  player-not-found:
+    - "%prefix%&cPlayer tidak ditemukan."
+  no-permission:
+    - "%prefix%&cKamu tidak punya izin."

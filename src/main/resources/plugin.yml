@@ -1,0 +1,21 @@
+name: SawitMC
+version: '1.0.0'
+main: org.kylan1940.sawitmc.SawitMC
+api-version: '1.21'
+author: Kylan1940
+
+commands:
+  sawit:
+    description: SawitMC - Oil Palm Tree
+    usage: "/sawit <give|grow|reload|pack|jual>"
+
+permissions:
+  sawitmc.give:
+    description: Allows /sawit give.
+    default: op
+  sawitmc.grow:
+    description: Allows /sawit grow (testing).
+    default: op
+  sawitmc.reload:
+    description: Allows /sawit reload.
+    default: op

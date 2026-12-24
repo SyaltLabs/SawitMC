@@ -1,0 +1,68 @@
+{
+ "model": {
+  "type": "minecraft:range_dispatch",
+  "property": "minecraft:custom_model_data",
+  "entries": [
+   {
+    "threshold": 7001,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/bibit_item"
+    }
+   },
+   {
+    "threshold": 7002,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/tbs"
+    }
+   },
+   {
+    "threshold": 7101,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/bibit"
+    }
+   },
+   {
+    "threshold": 7102,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/bayi"
+    }
+   },
+   {
+    "threshold": 7103,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/remaja"
+    }
+   },
+   {
+    "threshold": 7104,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/dewasa"
+    }
+   },
+   {
+    "threshold": 7105,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/dewasa_kosong"
+    }
+   },
+   {
+    "threshold": 7200,
+    "model": {
+     "type": "minecraft:model",
+     "model": "minecraft:item/jungle_sapling"
+    }
+   }
+  ],
+  "fallback": {
+   "type": "minecraft:model",
+   "model": "minecraft:item/jungle_sapling"
+  }
+ }
+}
