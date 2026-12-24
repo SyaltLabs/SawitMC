@@ -2,11 +2,6 @@
 # Description
 SawitMC - Sawit (Oil Palm Tree) Plugin For Minecraft Java Server. A satirical take on oil palm plantations: plant, harvest and sell. If you have a question, please open an [issue](https://github.com/Kylan1940/SawitMC/issues/new)
 
-# Changelogs [1.0.0]
->- First release
->- Sawit (Oil Palm) tree with 4 growth stages
->- Harvest and sell Fresh Fruit Bunches
-
 # Features
 >- Custom Sawit (Oil Palm) models through a resource pack
 >- 4 growth stages: Bibit (Sapling), Bayi (Baby), Remaja (Young), Dewasa (Mature)
