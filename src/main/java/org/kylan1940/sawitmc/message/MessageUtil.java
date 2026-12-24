@@ -31,6 +31,10 @@ public final class MessageUtil {
         }
     }
 
+    public static String format(String message) {
+        return color(replace(message));
+    }
+
     private static String replace(String message, String... placeholders) {
 
         String prefix = SawitMC.getInstance().getConfig().getString("prefix", "");

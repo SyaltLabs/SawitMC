@@ -61,6 +61,15 @@ public final class SawitCommand implements CommandExecutor {
             }
         }
 
+        if (sub.equals("hutan")) {
+            int planted = trees.loadedCount();
+            int percent = SawitMC.getInstance().getConfig().getInt("environment.forest-percent-per-tree");
+            MessageUtil.send(sender, "messages.forest",
+                    "%trees%", String.valueOf(planted),
+                    "%forest%", String.valueOf(Math.max(0, 100 - planted * percent)));
+            return true;
+        }
+
         if (sub.equals("jual")) {
             if (sender instanceof Player) {
                 shopGui.open((Player) sender);

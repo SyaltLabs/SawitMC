@@ -17,7 +17,9 @@ import org.joml.Vector3f;
 import org.kylan1940.sawitmc.SawitMC;
 import org.kylan1940.sawitmc.item.SawitItems;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -61,6 +63,21 @@ public final class TreeManager {
             loaded.add(entity.getUniqueId());
             refresh(entity);
         }
+    }
+
+    public List<Interaction> matureTrees() {
+        List<Interaction> result = new ArrayList<>();
+        for (UUID id : loaded) {
+            Entity entity = Bukkit.getEntity(id);
+            if (entity != null && entity.isValid() && stageOf(entity).isLast()) {
+                result.add((Interaction) entity);
+            }
+        }
+        return result;
+    }
+
+    public int loadedCount() {
+        return loaded.size();
     }
 
     public void plant(Block space) {

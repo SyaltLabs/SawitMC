@@ -2,6 +2,7 @@ package org.kylan1940.sawitmc;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import org.kylan1940.sawitmc.command.SawitCommand;
+import org.kylan1940.sawitmc.environment.Environment;
 import org.kylan1940.sawitmc.gui.PackGUI;
 import org.kylan1940.sawitmc.gui.ShopGUI;
 import org.kylan1940.sawitmc.item.SawitItems;
@@ -41,6 +42,7 @@ public final class SawitMC extends JavaPlugin {
 
         trees.start();
         market.start();
+        new Environment(this, trees).start();
         getLogger().info("SawitMC enabled.");
     }
 

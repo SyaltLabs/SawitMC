@@ -37,7 +37,30 @@ market:
   recovery-per-minute: 8
   payout-command: ""
 
+# Efek lingkungan dari sawit DEWASA. Yang merusak blok default-nya MATI.
+# BACKUP WORLD dulu sebelum menyalakan.
+environment:
+  interval-seconds: 5
+  radius: 6
+  blocks-per-cycle: 8
+  soil-damage: false
+  plants-die: false
+  water-dries: false
+  animals-flee: true
+  disabled-worlds: []
+  # hanya untuk statistik /sawit hutan
+  forest-percent-per-tree: 2
+  broadcast:
+    enabled: true
+    interval-seconds: 300
+    messages:
+      - "%prefix%&eTenang, sawit juga pohon kok. Ada daunnya."
+      - "%prefix%&eHutan berkurang? Itu namanya pemerataan sawit."
+      - "%prefix%&eBanjir? Pasti gara-gara hujan."
+
 messages:
+  forest:
+    - "%prefix%&7Sawit di area aktif: &e%trees%&7. Hutan tersisa: &c%forest%%"
   give:
     - "%prefix%&aKamu memberi &e%amount%x &aBibit Sawit ke &e%player%&a."
   planted:
@@ -63,7 +86,7 @@ messages:
   pack-disabled:
     - "%prefix%&cResource pack belum diatur di config."
   usage:
-    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual"
+    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual, /sawit hutan"
   player-only:
     - "%prefix%&cCommand ini khusus player."
   player-not-found:
