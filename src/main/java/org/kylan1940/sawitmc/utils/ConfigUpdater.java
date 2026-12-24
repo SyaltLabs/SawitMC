@@ -7,7 +7,7 @@ import java.io.File;
 
 public class ConfigUpdater {
 
-    private static final int CONFIG_VERSION = 3;
+    private static final int CONFIG_VERSION = 1;
 
     public static void update(JavaPlugin plugin) {
 
