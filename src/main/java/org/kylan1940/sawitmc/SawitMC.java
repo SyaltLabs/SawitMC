@@ -2,6 +2,9 @@ package org.kylan1940.sawitmc;
 
 import org.bukkit.plugin.java.JavaPlugin;
 import org.kylan1940.sawitmc.command.SawitCommand;
+import org.kylan1940.sawitmc.concession.Concession;
+import org.kylan1940.sawitmc.concession.Smoke;
+import org.kylan1940.sawitmc.gui.KonsesiGUI;
 import org.kylan1940.sawitmc.environment.Environment;
 import org.kylan1940.sawitmc.environment.Flood;
 import org.kylan1940.sawitmc.gui.PackGUI;
@@ -34,7 +37,13 @@ public final class SawitMC extends JavaPlugin {
         Market market = new Market(this, items);
         ShopGUI shopGui = new ShopGUI(market);
 
-        getCommand("sawit").setExecutor(new SawitCommand(items, trees, pack, packGui, shopGui));
+        Smoke smoke = new Smoke(this);
+        Concession concession = new Concession(this, smoke);
+        KonsesiGUI konsesiGui = new KonsesiGUI(concession);
+        concession.setGui(konsesiGui);
+        trees.setFastLand(concession::isLand);
+
+        getCommand("sawit").setExecutor(new SawitCommand(items, trees, pack, packGui, shopGui, concession));
         getServer().getPluginManager().registerEvents(new TreeListener(items, trees), this);
 
         getServer().getPluginManager().registerEvents(pack, this);
@@ -42,7 +51,11 @@ public final class SawitMC extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(shopGui, this);
 
+        getServer().getPluginManager().registerEvents(concession, this);
+        getServer().getPluginManager().registerEvents(konsesiGui, this);
+
         trees.start();
+        smoke.start();
         market.start();
         new Environment(this, trees).start();
         flood = new Flood(this, trees);

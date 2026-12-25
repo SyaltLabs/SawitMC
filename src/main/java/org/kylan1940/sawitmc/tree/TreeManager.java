@@ -26,6 +26,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 
 /*
  * Satu pohon = 1 Interaction (hitbox + data) + 1 ItemDisplay (model).
@@ -41,6 +42,8 @@ public final class TreeManager {
     private final NamespacedKey ownerKey;
     private final NamespacedKey ownerIdKey;
     private final NamespacedKey labelKey;
+    private final NamespacedKey fastKey;
+    private Predicate<Location> fastLand = location -> false;
     private final Set<UUID> loaded = new HashSet<>();
 
     public TreeManager(SawitMC plugin, SawitItems items) {
@@ -52,6 +55,16 @@ public final class TreeManager {
         this.ownerKey = new NamespacedKey(plugin, "owner");
         this.ownerIdKey = new NamespacedKey(plugin, "owner_id");
         this.labelKey = new NamespacedKey(plugin, "label");
+        this.fastKey = new NamespacedKey(plugin, "fast");
+    }
+
+    /* lokasi yang membuat bibit tumbuh 2x lebih cepat */
+    public void setFastLand(Predicate<Location> fastLand) {
+        this.fastLand = fastLand;
+    }
+
+    private int rate(Entity tree) {
+        return tree.getPersistentDataContainer().has(fastKey, PersistentDataType.BYTE) ? 2 : 1;
     }
 
     public void start() {
@@ -102,6 +115,9 @@ public final class TreeManager {
             data.set(stageKey, PersistentDataType.INTEGER, 0);
             data.set(ageKey, PersistentDataType.INTEGER, 0);
             data.set(ownerKey, PersistentDataType.STRING, owner.getName());
+            if (fastLand.test(base)) {
+                data.set(fastKey, PersistentDataType.BYTE, (byte) 1);
+            }
             data.set(ownerIdKey, PersistentDataType.STRING, owner.getUniqueId().toString());
             data.set(displayKey, PersistentDataType.STRING, display.getUniqueId().toString());
         });
@@ -132,7 +148,7 @@ public final class TreeManager {
 
     public int secondsLeft(Entity tree) {
         int age = tree.getPersistentDataContainer().getOrDefault(ageKey, PersistentDataType.INTEGER, 0);
-        return Math.max(duration(stageOf(tree)) - age, 0);
+        return (Math.max(duration(stageOf(tree)) - age, 0) + rate(tree) - 1) / rate(tree);
     }
 
     public boolean grow(Interaction tree) {
@@ -239,7 +255,7 @@ public final class TreeManager {
         }
 
         PersistentDataContainer data = tree.getPersistentDataContainer();
-        int age = data.getOrDefault(ageKey, PersistentDataType.INTEGER, 0) + 1;
+        int age = data.getOrDefault(ageKey, PersistentDataType.INTEGER, 0) + rate(tree);
 
         if (age >= duration(stage)) {
             grow(tree);

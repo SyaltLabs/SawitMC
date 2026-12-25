@@ -86,7 +86,46 @@ environment:
       - "%prefix%&eHutan berkurang? Itu namanya pemerataan sawit."
       - "%prefix%&eBanjir? Pasti gara-gara hujan."
 
+# Buka lahan. MENGUBAH WORLD, default mati. BACKUP dulu.
+konsesi:
+  enabled: false
+  # harga /sawit izin dalam emerald (0 = gratis)
+  price: 10
+  # radius 4 = area 9x9
+  radius: 4
+  cooldown: 300
+  # api merembes ke pohon alami sebelah saat memilih Bakar. Hujan memadamkan
+  fire:
+    spread: false
+    max-radius: 24
+    max-blocks: 2000
+    chance: 0.6
+  smoke:
+    seconds: 60
+    radius: 10
+    # ketebalan asap 1-10, turunkan kalau lag
+    density: 4
+    darkness: true
+
 messages:
+  konsesi-disabled:
+    - "%prefix%&cKonsesi tidak aktif di sini."
+  konsesi-poor:
+    - "%prefix%&cButuh &e%price% &cemerald buat uang pelicin."
+  konsesi-bought:
+    - "%prefix%&aIzin Konsesi terbit. Cepat sekali, ya."
+  konsesi-wait:
+    - "%prefix%&cTunggu &e%time% &cdetik lagi."
+  konsesi-empty:
+    - "%prefix%&cTidak ada pohon alami di sini."
+  konsesi-cut:
+    - "%prefix%&e%player% &7membuka lahan. Ini bukan deforestasi, ini optimalisasi."
+  konsesi-burn:
+    - "%prefix%&e%player% &7membuka lahan. Itu bukan asap, cuma kabut pagi."
+  konsesi-done:
+    - "%prefix%&aLahan siap. Sawit di sini tumbuh 2x lebih cepat."
+  konsesi-rain:
+    - "%prefix%&bApinya padam kena hujan. Alam masih melawan."
   not-owner:
     - "%prefix%&cIni sawit milik &e%owner%&c. Mau jadi oligarki juga?"
   forest:
@@ -116,7 +155,7 @@ messages:
   pack-disabled:
     - "%prefix%&cResource pack belum diatur di config."
   usage:
-    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual, /sawit hutan"
+    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual, /sawit hutan, /sawit izin"
   player-only:
     - "%prefix%&cCommand ini khusus player."
   player-not-found:

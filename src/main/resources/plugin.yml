@@ -7,7 +7,7 @@ author: Kylan1940
 commands:
   sawit:
     description: SawitMC - Oil Palm Tree
-    usage: "/sawit <give|grow|reload|pack|jual|hutan>"
+    usage: "/sawit <give|grow|reload|pack|jual|hutan|izin>"
 
 permissions:
   sawitmc.bypass.protect:

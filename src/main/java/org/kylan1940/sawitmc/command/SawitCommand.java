@@ -9,6 +9,7 @@ import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.kylan1940.sawitmc.SawitMC;
+import org.kylan1940.sawitmc.concession.Concession;
 import org.kylan1940.sawitmc.gui.PackGUI;
 import org.kylan1940.sawitmc.gui.ShopGUI;
 import org.kylan1940.sawitmc.item.SawitItems;
@@ -24,8 +25,10 @@ public final class SawitCommand implements CommandExecutor {
     private final PackManager pack;
     private final PackGUI packGui;
     private final ShopGUI shopGui;
+    private final Concession concession;
 
-    public SawitCommand(SawitItems items, TreeManager trees, PackManager pack, PackGUI packGui, ShopGUI shopGui) {
+    public SawitCommand(SawitItems items, TreeManager trees, PackManager pack, PackGUI packGui, ShopGUI shopGui, Concession concession) {
+        this.concession = concession;
         this.shopGui = shopGui;
         this.pack = pack;
         this.packGui = packGui;
@@ -67,6 +70,15 @@ public final class SawitCommand implements CommandExecutor {
             MessageUtil.send(sender, "messages.forest",
                     "%trees%", String.valueOf(planted),
                     "%forest%", String.valueOf(Math.max(0, 100 - planted * percent)));
+            return true;
+        }
+
+        if (sub.equals("izin")) {
+            if (sender instanceof Player) {
+                concession.buy((Player) sender);
+            } else {
+                MessageUtil.send(sender, "messages.player-only");
+            }
             return true;
         }
 
