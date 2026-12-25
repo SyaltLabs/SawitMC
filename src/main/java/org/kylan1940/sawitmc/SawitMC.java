@@ -3,6 +3,7 @@ package org.kylan1940.sawitmc;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.kylan1940.sawitmc.command.SawitCommand;
 import org.kylan1940.sawitmc.environment.Environment;
+import org.kylan1940.sawitmc.environment.Flood;
 import org.kylan1940.sawitmc.gui.PackGUI;
 import org.kylan1940.sawitmc.gui.ShopGUI;
 import org.kylan1940.sawitmc.item.SawitItems;
@@ -15,6 +16,7 @@ import org.kylan1940.sawitmc.utils.ConfigUpdater;
 public final class SawitMC extends JavaPlugin {
 
     private static SawitMC instance;
+    private Flood flood;
 
     @Override
     public void onEnable() {
@@ -43,7 +45,16 @@ public final class SawitMC extends JavaPlugin {
         trees.start();
         market.start();
         new Environment(this, trees).start();
+        flood = new Flood(this, trees);
+        flood.start();
         getLogger().info("SawitMC enabled.");
+    }
+
+    @Override
+    public void onDisable() {
+        if (flood != null) {
+            flood.clear();
+        }
     }
 
     public static SawitMC getInstance() {

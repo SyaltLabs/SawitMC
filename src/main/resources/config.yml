@@ -65,7 +65,15 @@ environment:
   blocks-per-cycle: 8
   soil-damage: false
   plants-die: false
+  # hanya saat tidak hujan (kemarau)
   water-dries: false
+  # banjir saat hujan. Hanya tampilan, blok world tidak diubah
+  flood:
+    enabled: true
+    min-trees: 3
+    radius: 4
+    max-radius: 8
+    max-blocks: 600
   animals-flee: true
   disabled-worlds: []
   # hanya untuk statistik /sawit hutan

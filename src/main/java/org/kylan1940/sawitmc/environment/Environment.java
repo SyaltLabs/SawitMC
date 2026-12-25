@@ -103,7 +103,7 @@ public final class Environment {
                 change(block, Material.COARSE_DIRT);
             } else if (plants && isPlant(block)) {
                 change(block, Material.AIR);
-            } else if (water && isWaterSource(block)) {
+            } else if (water && !block.getWorld().hasStorm() && isWaterSource(block)) {
                 change(block, Material.AIR);
             }
         }

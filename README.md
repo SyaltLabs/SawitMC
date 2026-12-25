@@ -9,6 +9,7 @@ SawitMC - Sawit (Oil Palm Tree) Plugin For Minecraft Java Server. A satirical ta
 >- GUI Sawit Collector (Pengepul Sawit) with a price that drops as players sell more
 >- Pays in emeralds, or through your economy plugin command
 >- Environmental effects around mature trees (block damage is off by default)
+>- Weather effects: visual floods around plantations when it rains, water dries up when it is clear
 >- Automatic resource pack sending with a fallback GUI
 >- Configuration
 >- Compatible with Paper
