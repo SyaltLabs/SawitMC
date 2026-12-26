@@ -23,6 +23,13 @@ resource-pack:
 # true = hanya pemilik yang bisa panen dan nebang pohonnya
 protect-owner: true
 
+# Tampilan pohon sawit
+# scale      : ukuran pohon, 0.4 - 2.0 (1.0 = dewasa tinggi sekitar 8 blok, lebar 10 blok)
+# view-range : jarak pohon masih kelihatan (1.0 = 64 blok). Turunkan kalau kebun besar bikin FPS drop
+tree-model:
+  scale: 1.0
+  view-range: 1.5
+
 # Lama tiap tahap (detik). Hanya berjalan saat chunk ter-load.
 growth:
   bibit: 60

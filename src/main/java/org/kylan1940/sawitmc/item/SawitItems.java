@@ -14,8 +14,6 @@ public final class SawitItems {
     /* Harus sama dengan angka di resourcepack */
     public static final int SAPLING_MODEL = 7001;
     public static final int TBS_MODEL = 7002;
-    public static final int EMPTY_MATURE_MODEL = 7105;
-    public static final int FIRST_STAGE_MODEL = 7101;
 
     private final NamespacedKey saplingKey;
     private final NamespacedKey tbsKey;
@@ -55,12 +53,9 @@ public final class SawitItems {
                 && item.getItemMeta().getPersistentDataContainer().has(tbsKey, PersistentDataType.BYTE);
     }
 
-    public ItemStack emptyMatureModel() {
-        return model(EMPTY_MATURE_MODEL);
-    }
-
-    public ItemStack stageModel(int stage) {
-        return model(FIRST_STAGE_MODEL + stage);
+    /* bagian model pohon (lihat TreeLook) */
+    public ItemStack part(int customModelData) {
+        return model(customModelData);
     }
 
     public boolean isSapling(ItemStack item) {

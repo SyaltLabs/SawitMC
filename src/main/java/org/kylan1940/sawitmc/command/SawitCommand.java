@@ -118,6 +118,7 @@ public final class SawitCommand implements CommandExecutor {
                 break;
             default:
                 SawitMC.getInstance().reloadConfig();
+                trees.refreshAll();
                 MessageUtil.send(sender, "messages.reloaded");
         }
         return true;

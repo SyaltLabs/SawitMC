@@ -57,6 +57,14 @@ resource-pack:
   force: false
 ```
 
+# Tree Model
+Each tree is built from several item displays (trunk, fronds, fruit bunches), so it needs the resource pack. A mature palm is about 8 blocks tall and 10 blocks wide.
+```yaml
+tree-model:
+  scale: 1.0       # 0.4 - 2.0
+  view-range: 1.5  # lower it if a big plantation drops FPS
+```
+
 # Market
 Growth times and prices are set in `config.yml`. Growth is in seconds and only runs while the chunk is loaded.
 ```yaml

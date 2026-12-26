@@ -29,7 +29,7 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 /*
- * Satu pohon = 1 Interaction (hitbox + data) + 1 ItemDisplay (model).
+ * Satu pohon = 1 Interaction (hitbox + data) + beberapa ItemDisplay (batang, pelepah, buah).
  * Data disimpan di entity, jadi ikut tersimpan bersama chunk.
  */
 public final class TreeManager {
@@ -43,6 +43,8 @@ public final class TreeManager {
     private final NamespacedKey ownerIdKey;
     private final NamespacedKey labelKey;
     private final NamespacedKey fastKey;
+    private final NamespacedKey partKey;
+    private final NamespacedKey lookKey;
     private Predicate<Location> fastLand = location -> false;
     private final Set<UUID> loaded = new HashSet<>();
 
@@ -56,6 +58,8 @@ public final class TreeManager {
         this.ownerIdKey = new NamespacedKey(plugin, "owner_id");
         this.labelKey = new NamespacedKey(plugin, "label");
         this.fastKey = new NamespacedKey(plugin, "fast");
+        this.partKey = new NamespacedKey(plugin, "part_of");
+        this.lookKey = new NamespacedKey(plugin, "look");
     }
 
     /* lokasi yang membuat bibit tumbuh 2x lebih cepat */
@@ -84,7 +88,22 @@ public final class TreeManager {
     public void track(Entity entity) {
         if (isTree(entity)) {
             loaded.add(entity.getUniqueId());
-            refresh(entity);
+            /* tunda 1 tick: tunggu semua bagian pohon di chunk ini selesai dimuat */
+            Bukkit.getScheduler().runTask(plugin, () -> {
+                if (entity.isValid()) {
+                    refresh(entity);
+                }
+            });
+        }
+    }
+
+    /* Dipakai setelah /sawit reload, supaya ukuran baru langsung terpakai */
+    public void refreshAll() {
+        for (UUID id : new HashSet<>(loaded)) {
+            Entity entity = Bukkit.getEntity(id);
+            if (entity != null && entity.isValid()) {
+                refresh(entity);
+            }
         }
     }
 
@@ -107,8 +126,6 @@ public final class TreeManager {
         Location base = space.getLocation().add(0.5, 0, 0.5);
         World world = space.getWorld();
 
-        ItemDisplay display = world.spawn(base, ItemDisplay.class, d -> d.setPersistent(true));
-
         Interaction hitbox = world.spawn(base, Interaction.class, i -> {
             i.setPersistent(true);
             PersistentDataContainer data = i.getPersistentDataContainer();
@@ -119,12 +136,10 @@ public final class TreeManager {
                 data.set(fastKey, PersistentDataType.BYTE, (byte) 1);
             }
             data.set(ownerIdKey, PersistentDataType.STRING, owner.getUniqueId().toString());
-            data.set(displayKey, PersistentDataType.STRING, display.getUniqueId().toString());
         });
 
-        apply(hitbox, display, TreeStage.BIBIT);
         loaded.add(hitbox.getUniqueId());
-        updateLabel(hitbox);
+        refresh(hitbox);
         world.playSound(base, Sound.ITEM_CROP_PLANT, 1f, 1f);
     }
 
@@ -166,11 +181,7 @@ public final class TreeManager {
         tree.getPersistentDataContainer().set(stageKey, PersistentDataType.INTEGER, next.ordinal());
         tree.getPersistentDataContainer().set(ageKey, PersistentDataType.INTEGER, 0);
 
-        ItemDisplay display = displayOf(tree);
-        if (display != null) {
-            apply(tree, display, next);
-        }
-        updateLabel(tree);
+        refresh(tree);
         return true;
     }
 
@@ -195,18 +206,13 @@ public final class TreeManager {
     }
 
     private void refresh(Entity tree) {
-        ItemDisplay display = displayOf(tree);
-        if (display != null) {
-            apply((Interaction) tree, display, stageOf(tree));
-        }
+        applyLook((Interaction) tree);
         updateLabel((Interaction) tree);
     }
 
     public void remove(Interaction tree) {
-        ItemDisplay display = displayOf(tree);
-        if (display != null) {
-            display.remove();
-        }
+        partsOf(tree).forEach(Entity::remove);
+        removeOldDisplay(tree);
         TextDisplay label = labelOf(tree);
         if (label != null) {
             label.remove();
@@ -278,7 +284,8 @@ public final class TreeManager {
         }
 
         TreeStage stage = stageOf(tree);
-        Location location = tree.getLocation().add(0, stage.labelHeight, 0);
+        float size = modelScale();
+        Location location = tree.getLocation().add(0, stage.labelHeight * size, 0);
 
         if (label == null) {
             label = tree.getWorld().spawn(location, TextDisplay.class, text -> {
@@ -291,7 +298,7 @@ public final class TreeManager {
         }
 
         label.setTransformation(new Transformation(
-                new Vector3f(0f, 0f, stage.labelForward),
+                new Vector3f(0f, 0f, stage.labelForward * size),
                 new Quaternionf(),
                 new Vector3f(1f, 1f, 1f),
                 new Quaternionf()));
@@ -331,27 +338,87 @@ public final class TreeManager {
         return entity instanceof TextDisplay ? (TextDisplay) entity : null;
     }
 
-    private ItemDisplay displayOf(Entity tree) {
-        String id = tree.getPersistentDataContainer().get(displayKey, PersistentDataType.STRING);
-        if (id == null) {
-            return null;
-        }
-        Entity entity = Bukkit.getEntity(UUID.fromString(id));
-        return entity instanceof ItemDisplay ? (ItemDisplay) entity : null;
+    private float modelScale() {
+        return (float) Math.max(0.4, Math.min(plugin.getConfig().getDouble("tree-model.scale"), 2.0));
     }
 
-    private void apply(Interaction hitbox, ItemDisplay display, TreeStage stage) {
-        hitbox.setInteractionWidth(stage.width);
-        hitbox.setInteractionHeight(stage.height);
+    private float viewRange() {
+        return (float) Math.max(0.2, Math.min(plugin.getConfig().getDouble("tree-model.view-range"), 4.0));
+    }
 
-        display.setItemStack(stage.isLast() && !isFruitReady(hitbox)
-                ? items.emptyMatureModel()
-                : items.stageModel(stage.ordinal()));
-        /* model berpusat di entity, jadi dinaikkan setengah skala agar pangkalnya di tanah */
+    /* Semua bagian model milik pohon ini. Posisinya sama persis dengan hitbox */
+    private List<ItemDisplay> partsOf(Entity tree) {
+        String id = tree.getUniqueId().toString();
+        List<ItemDisplay> parts = new ArrayList<>();
+        for (Entity entity : tree.getWorld().getNearbyEntities(tree.getLocation(), 0.3, 0.3, 0.3)) {
+            if (entity instanceof ItemDisplay display
+                    && id.equals(display.getPersistentDataContainer().get(partKey, PersistentDataType.STRING))) {
+                parts.add(display);
+            }
+        }
+        return parts;
+    }
+
+    /* Pohon dari versi lama cuma punya 1 ItemDisplay, buang supaya diganti model baru */
+    private void removeOldDisplay(Entity tree) {
+        String id = tree.getPersistentDataContainer().get(displayKey, PersistentDataType.STRING);
+        if (id == null) {
+            return;
+        }
+        Entity old = Bukkit.getEntity(UUID.fromString(id));
+        if (old != null) {
+            old.remove();
+            tree.getPersistentDataContainer().remove(displayKey);
+        }
+    }
+
+    /* Samakan hitbox dan model dengan fase pohon */
+    private void applyLook(Interaction tree) {
+        TreeStage stage = stageOf(tree);
+        float size = modelScale();
+        float range = viewRange();
+        tree.setInteractionWidth(stage.width * size);
+        tree.setInteractionHeight(stage.height * size);
+        removeOldDisplay(tree);
+
+        List<TreeLook.Part> look = TreeLook.of(stage, isFruitReady(tree));
+        List<ItemDisplay> current = partsOf(tree);
+        String signature = look.hashCode() + ":" + size + ":" + range;
+        if (current.size() == look.size()
+                && signature.equals(tree.getPersistentDataContainer().get(lookKey, PersistentDataType.STRING))) {
+            return;
+        }
+
+        while (current.size() > look.size()) {
+            current.remove(current.size() - 1).remove();
+        }
+
+        /* tiap pohon diputar beda-beda biar kebunnya tidak seperti fotokopi */
+        float turn = Math.floorMod(tree.getUniqueId().hashCode(), 360);
+        for (int i = 0; i < look.size(); i++) {
+            TreeLook.Part part = look.get(i);
+            if (i < current.size()) {
+                shape(current.get(i), part, turn, size, range);
+            } else {
+                tree.getWorld().spawn(tree.getLocation(), ItemDisplay.class, display -> {
+                    display.setPersistent(true);
+                    display.getPersistentDataContainer()
+                            .set(partKey, PersistentDataType.STRING, tree.getUniqueId().toString());
+                    shape(display, part, turn, size, range);
+                });
+            }
+        }
+        tree.getPersistentDataContainer().set(lookKey, PersistentDataType.STRING, signature);
+    }
+
+    private void shape(ItemDisplay display, TreeLook.Part part, float turn, float size, float range) {
+        display.setItemStack(items.part(part.model()));
+        display.setViewRange(range);
+        float scale = part.scale() * size;
         display.setTransformation(new Transformation(
-                new Vector3f(0f, stage.scale / 2f, 0f),
-                new Quaternionf(),
-                new Vector3f(stage.scale, stage.scale, stage.scale),
+                new Vector3f(0f, part.y() * size, 0f),
+                new Quaternionf().rotationY((float) Math.toRadians(turn + part.yaw())),
+                new Vector3f(scale, scale, scale),
                 new Quaternionf()));
     }
 }

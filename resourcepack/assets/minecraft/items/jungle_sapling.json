@@ -25,31 +25,66 @@
     }
    },
    {
-    "threshold": 7102,
+    "threshold": 7110,
     "model": {
      "type": "minecraft:model",
-     "model": "sawit:item/bayi"
+     "model": "sawit:item/muda_a"
     }
    },
    {
-    "threshold": 7103,
+    "threshold": 7111,
     "model": {
      "type": "minecraft:model",
-     "model": "sawit:item/remaja"
+     "model": "sawit:item/muda_b"
     }
    },
    {
-    "threshold": 7104,
+    "threshold": 7120,
     "model": {
      "type": "minecraft:model",
-     "model": "sawit:item/dewasa"
+     "model": "sawit:item/batang_kecil"
     }
    },
    {
-    "threshold": 7105,
+    "threshold": 7121,
     "model": {
      "type": "minecraft:model",
-     "model": "sawit:item/dewasa_kosong"
+     "model": "sawit:item/batang"
+    }
+   },
+   {
+    "threshold": 7130,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/tajuk_atas"
+    }
+   },
+   {
+    "threshold": 7131,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/tajuk_tengah"
+    }
+   },
+   {
+    "threshold": 7132,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/tajuk_bawah"
+    }
+   },
+   {
+    "threshold": 7140,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/buah_mentah"
+    }
+   },
+   {
+    "threshold": 7141,
+    "model": {
+     "type": "minecraft:model",
+     "model": "sawit:item/buah_matang"
     }
    },
    {

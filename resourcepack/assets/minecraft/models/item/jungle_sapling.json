@@ -24,27 +24,57 @@
   },
   {
    "predicate": {
-    "custom_model_data": 7102
+    "custom_model_data": 7110
    },
-   "model": "sawit:item/bayi"
+   "model": "sawit:item/muda_a"
   },
   {
    "predicate": {
-    "custom_model_data": 7103
+    "custom_model_data": 7111
    },
-   "model": "sawit:item/remaja"
+   "model": "sawit:item/muda_b"
   },
   {
    "predicate": {
-    "custom_model_data": 7104
+    "custom_model_data": 7120
    },
-   "model": "sawit:item/dewasa"
+   "model": "sawit:item/batang_kecil"
   },
   {
    "predicate": {
-    "custom_model_data": 7105
+    "custom_model_data": 7121
    },
-   "model": "sawit:item/dewasa_kosong"
+   "model": "sawit:item/batang"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7130
+   },
+   "model": "sawit:item/tajuk_atas"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7131
+   },
+   "model": "sawit:item/tajuk_tengah"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7132
+   },
+   "model": "sawit:item/tajuk_bawah"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7140
+   },
+   "model": "sawit:item/buah_mentah"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7141
+   },
+   "model": "sawit:item/buah_matang"
   },
   {
    "predicate": {
