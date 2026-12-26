@@ -97,8 +97,9 @@ konsesi:
   # api merembes ke pohon alami sebelah saat memilih Bakar. Hujan memadamkan
   fire:
     spread: false
-    max-radius: 24
-    max-blocks: 2000
+    # kecepatan rembetan, dan lama satu blok terbakar (detik)
+    blocks-per-second: 4
+    burn-seconds: 8
     chance: 0.6
   smoke:
     seconds: 60

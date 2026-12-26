@@ -180,8 +180,8 @@ public final class Concession implements Listener {
      */
     private void burn(Player player, Block center, int radius, Deque<Block> area) {
         boolean spread = plugin.getConfig().getBoolean("konsesi.fire.spread");
-        int maxRadius = Math.max(radius, Math.min(plugin.getConfig().getInt("konsesi.fire.max-radius"), 48));
-        int maxBlocks = Math.max(plugin.getConfig().getInt("konsesi.fire.max-blocks"), area.size());
+        int speed = Math.max(1, Math.min(plugin.getConfig().getInt("konsesi.fire.blocks-per-second"), 64));
+        int burnSeconds = Math.max(plugin.getConfig().getInt("konsesi.fire.burn-seconds"), 1);
         double chance = plugin.getConfig().getDouble("konsesi.fire.chance");
 
         /* mulai dari tengah lalu melebar */
@@ -209,11 +209,11 @@ public final class Concession implements Listener {
             }
             step[0]++;
 
-            for (int i = 0; i < 12 && !queue.isEmpty(); i++) {
+            for (int i = 0; i < speed && !queue.isEmpty(); i++) {
                 Block block = queue.poll();
-                flames.add(new Flame(block, step[0] + 8));
+                flames.add(new Flame(block, step[0] + burnSeconds));
                 if (spread) {
-                    ignite(block, center, maxRadius, maxBlocks, chance, queue, known, logs);
+                    ignite(block, center, chance, queue, known, logs);
                 }
             }
 
@@ -239,7 +239,7 @@ public final class Concession implements Listener {
                 finish(player, center, radius, "messages.konsesi-done");
                 task.cancel();
             }
-        }, 5L, 5L);
+        }, 20L, 20L);
     }
 
     private static final class Flame {
@@ -253,14 +253,14 @@ public final class Concession implements Listener {
     }
 
     /* loncat ke daun/batang alami di sekitar blok yang terbakar */
-    private void ignite(Block from, Block center, int maxRadius, int maxBlocks, double chance,
+    private void ignite(Block from, Block center, double chance,
                         Deque<Block> queue, Set<Block> known, Set<Block> logs) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 6 && known.size() < maxBlocks; i++) {
+        /* tanpa batas jarak: berhenti kalau hujan atau bahan bakarnya habis */
+        for (int i = 0; i < 6; i++) {
             int x = from.getX() + random.nextInt(-3, 4);
             int z = from.getZ() + random.nextInt(-3, 4);
-            if (Math.abs(x - center.getX()) > maxRadius || Math.abs(z - center.getZ()) > maxRadius
-                    || !from.getWorld().isChunkLoaded(x >> 4, z >> 4) || random.nextDouble() > chance) {
+            if (!from.getWorld().isChunkLoaded(x >> 4, z >> 4) || random.nextDouble() > chance) {
                 continue;
             }
             Block next = from.getWorld().getBlockAt(x, from.getY() + random.nextInt(-2, 3), z);
@@ -269,7 +269,7 @@ public final class Concession implements Listener {
                     queue.add(next);
                 }
             } else if (isLog(next) && !logs.contains(next)) {
-                for (Block log : tree(next, center, maxRadius, logs)) {
+                for (Block log : tree(next, center, Integer.MAX_VALUE, logs)) {
                     if (known.add(log)) {
                         queue.add(log);
                     }
