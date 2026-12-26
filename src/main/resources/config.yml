@@ -108,7 +108,24 @@ konsesi:
     density: 4
     darkness: true
 
+# Pangkat: total TBS terjual yang dibutuhkan
+ranks:
+  petani: 50
+  juragan: 250
+  cukong: 1000
+  pahlawan: 5000
+
 messages:
+  rank-up:
+    - "%prefix%&e%player% &anaik pangkat jadi &6%rank%&a!"
+  hero-reward:
+    - "%prefix%&bHadiah negara sudah dikirim. Cek rumahmu."
+  top-empty:
+    - "%prefix%&7Belum ada oligarki."
+  top-header:
+    - "%prefix%&6Peringkat Oligarki Sawit"
+  top-line:
+    - "&e%position%. &f%player% &7- %sold% TBS (%rank%)"
   konsesi-disabled:
     - "%prefix%&cKonsesi tidak aktif di sini."
   konsesi-poor:
@@ -156,7 +173,7 @@ messages:
   pack-disabled:
     - "%prefix%&cResource pack belum diatur di config."
   usage:
-    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual, /sawit hutan, /sawit izin"
+    - "%prefix%&7/sawit give [player] [jumlah], /sawit grow, /sawit reload, /sawit pack, /sawit jual, /sawit hutan, /sawit izin, /sawit top"
   player-only:
     - "%prefix%&cCommand ini khusus player."
   player-not-found:

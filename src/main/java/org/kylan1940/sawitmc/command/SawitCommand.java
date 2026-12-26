@@ -15,6 +15,7 @@ import org.kylan1940.sawitmc.gui.ShopGUI;
 import org.kylan1940.sawitmc.item.SawitItems;
 import org.kylan1940.sawitmc.message.MessageUtil;
 import org.kylan1940.sawitmc.pack.PackManager;
+import org.kylan1940.sawitmc.rank.Ranks;
 import org.kylan1940.sawitmc.tree.TreeManager;
 
 public final class SawitCommand implements CommandExecutor {
@@ -26,8 +27,10 @@ public final class SawitCommand implements CommandExecutor {
     private final PackGUI packGui;
     private final ShopGUI shopGui;
     private final Concession concession;
+    private final Ranks ranks;
 
-    public SawitCommand(SawitItems items, TreeManager trees, PackManager pack, PackGUI packGui, ShopGUI shopGui, Concession concession) {
+    public SawitCommand(SawitItems items, TreeManager trees, PackManager pack, PackGUI packGui, ShopGUI shopGui, Concession concession, Ranks ranks) {
+        this.ranks = ranks;
         this.concession = concession;
         this.shopGui = shopGui;
         this.pack = pack;
@@ -70,6 +73,11 @@ public final class SawitCommand implements CommandExecutor {
             MessageUtil.send(sender, "messages.forest",
                     "%trees%", String.valueOf(planted),
                     "%forest%", String.valueOf(Math.max(0, 100 - planted * percent)));
+            return true;
+        }
+
+        if (sub.equals("top")) {
+            ranks.sendTop(sender);
             return true;
         }
 

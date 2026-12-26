@@ -7,6 +7,7 @@ import org.bukkit.inventory.ItemStack;
 import org.kylan1940.sawitmc.SawitMC;
 import org.kylan1940.sawitmc.item.SawitItems;
 import org.kylan1940.sawitmc.message.MessageUtil;
+import org.kylan1940.sawitmc.rank.Ranks;
 
 /*
  * Harga TBS berlaku se-server: makin banyak yang jual, makin anjlok.
@@ -17,6 +18,11 @@ public final class Market {
     private final SawitMC plugin;
     private final SawitItems items;
     private int supply;
+    private Ranks ranks;
+
+    public void setRanks(Ranks ranks) {
+        this.ranks = ranks;
+    }
 
     public Market(SawitMC plugin, SawitItems items) {
         this.plugin = plugin;
@@ -60,6 +66,7 @@ public final class Market {
                 "%amount%", String.valueOf(amount),
                 "%total%", String.valueOf(total),
                 "%price%", String.valueOf(price()));
+        ranks.addSold(player, amount);
     }
 
     private void pay(Player player, int total) {

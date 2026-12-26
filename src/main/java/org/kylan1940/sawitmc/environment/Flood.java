@@ -33,6 +33,8 @@ public final class Flood {
     /* tinggi banjir per world: radius genangan saat ini */
     private final Map<UUID, Integer> levels = new HashMap<>();
     private Set<Location> flooded = new HashSet<>();
+    /* banjir sementara di satu titik: lokasi -> waktu selesai */
+    private final Map<Location, Long> spots = new HashMap<>();
 
     public Flood(SawitMC plugin, TreeManager trees) {
         this.plugin = plugin;
@@ -41,6 +43,10 @@ public final class Flood {
 
     public void start() {
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 40L);
+    }
+
+    public void drown(Location location, int seconds) {
+        spots.put(location, System.currentTimeMillis() + seconds * 1000L);
     }
 
     private void tick() {
@@ -59,6 +65,18 @@ public final class Flood {
             }
         } else {
             levels.clear();
+        }
+
+        spots.values().removeIf(until -> until < System.currentTimeMillis());
+        for (Location spot : spots.keySet()) {
+            for (int x = -5; x <= 5; x++) {
+                for (int z = -5; z <= 5; z++) {
+                    if (x * x + z * z <= 25
+                            && spot.getWorld().isChunkLoaded((spot.getBlockX() + x) >> 4, (spot.getBlockZ() + z) >> 4)) {
+                        addSurface(spot.getBlock().getRelative(x, 0, z), next);
+                    }
+                }
+            }
         }
 
         /* kembalikan tampilan blok yang sudah surut */
@@ -139,5 +157,6 @@ public final class Flood {
         flooded.forEach(location -> show(location, location.getBlock().getBlockData()));
         flooded.clear();
         levels.clear();
+        spots.clear();
     }
 }
